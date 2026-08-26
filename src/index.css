@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --color-salon-navy: #0A1128;
+  --color-salon-gold: #D4AF37;
+  --color-salon-gold-dark: #AA7C11;
+  --color-salon-gold-light: #F3E5AB;
+  --color-salon-cream: #FCFBF7;
+  --color-salon-slate: #1C2541;
+  --color-salon-charcoal: #1A1A1A;
+  
+  --font-sans: 'Outfit', 'Inter', sans-serif;
+}
+
+@utility glass-card {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+@utility glass-dark-card {
+  background: rgba(10, 17, 40, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+@utility gold-gradient {
+  background: linear-gradient(135deg, #AA7C11 0%, #D4AF37 50%, #F3E5AB 100%);
+}
+
+@utility gold-gradient-hover {
+  background: linear-gradient(135deg, #D4AF37 0%, #F3E5AB 50%, #AA7C11 100%);
+}
+
+@utility navy-gradient {
+  background: linear-gradient(135deg, #0A1128 0%, #1C2541 100%);
+}
+
+@utility text-gold-gradient {
+  background: linear-gradient(135deg, #AA7C11 0%, #D4AF37 50%, #AA7C11 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@utility gold-glow {
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.35);
+}
+
+@utility gold-border {
+  border-color: rgba(212, 175, 55, 0.3);
+}
+
+body {
+  background-color: var(--color-salon-cream);
+  color: var(--color-salon-navy);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom Scrollbar for elegant feel */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(197, 168, 128, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(197, 168, 128, 0.6);
+}

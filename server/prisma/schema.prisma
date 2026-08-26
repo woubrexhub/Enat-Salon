@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String          @id @default(auto()) @map("_id") @db.ObjectId
+  first_name       String
+  last_name        String
+  email            String          @unique
+  username         String          @unique
+  password         String
+  phone_number     String
+  role             String
+  is_active        Boolean         @default(true)
+  profile_image    String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  clientProfile    ClientProfile?
+  stylistProfile   StylistProfile?
+  bookings         Booking[]       @relation("ClientBookings")
+  handledBookings  Booking[]       @relation("StylistBookings")
+  transactions     Transaction[]
+  inventoryLogs    InventoryLog[]
+}
+
+model ClientProfile {
+  id                   String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId               String    @unique @db.ObjectId
+  user                 User      @relation(fields: [userId], references: [id])
+  date_of_birth        String?
+  hair_type            String?
+  hair_color           String?
+  allergies            String?
+  preferred_stylist_id String?
+  loyalty_points       Int       @default(0)
+  total_spent          Float     @default(0.0)
+  last_visit           DateTime?
+}
+
+model StylistProfile {
+  id                         String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId                     String    @unique @db.ObjectId
+  user                       User      @relation(fields: [userId], references: [id])
+  specialization             String
+  experience_years           Int
+  certification_document_url String?
+  bio                        String?
+  working_hours_start        String
+  working_hours_end          String
+  days_off                   String
+  is_available               Boolean   @default(true)
+  rating                     Float     @default(5.0)
+  total_reviews              Int       @default(0)
+
+  commissionRates            CommissionRate[]
+  commissions                Commission[]
+}
+
+model Service {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  service_name     String
+  description      String?
+  base_price       Float
+  duration_minutes Int
+  category         String
+  is_active        Boolean   @default(true)
+  image_url        String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  commissionRates  CommissionRate[]
+  bookingServices  BookingService[]
+}
+
+model Product {
+  id                String    @id @default(auto()) @map("_id") @db.ObjectId
+  product_name      String
+  description       String?
+  purchase_price    Float
+  selling_price     Float
+  quantity_in_stock Int       @default(0)
+  unit              String
+  category          String
+  barcode           String?
+  expiry_date       String?
+  is_active         Boolean   @default(true)
+  image_url         String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  inventoryLogs     InventoryLog[]
+  bookingProducts   BookingProduct[]
+}
+
+model CommissionRate {
+  id               String          @id @default(auto()) @map("_id") @db.ObjectId
+  stylistId        String          @db.ObjectId
+  stylistProfile   StylistProfile  @relation(fields: [stylistId], references: [id])
+  serviceId        String          @db.ObjectId
+  service          Service         @relation(fields: [serviceId], references: [id])
+  commission_type  String
+  commission_value Float
+
+  @@unique([stylistId, serviceId])
+}
+
+model Booking {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  clientId      String    @db.ObjectId
+  client        User      @relation("ClientBookings", fields: [clientId], references: [id])
+  stylistId     String?   @db.ObjectId
+  stylist       User?     @relation("StylistBookings", fields: [stylistId], references: [id])
+  booking_date  String
+  booking_time  String
+  status        String
+  notes         String?
+  reminder_sent Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  services      BookingService[]
+  products      BookingProduct[]
+  transaction   Transaction?
+  commissions   Commission[]
+  review        Review?
+}
+
+model Review {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  bookingId   String   @unique @db.ObjectId
+  booking     Booking  @relation(fields: [bookingId], references: [id])
+  clientId    String
+  stylistId   String
+  rating      Float
+  comment     String?
+  createdAt   DateTime @default(now())
+}
+
+model BookingService {
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
+  bookingId           String   @db.ObjectId
+  booking             Booking  @relation(fields: [bookingId], references: [id])
+  serviceId           String   @db.ObjectId
+  service             Service  @relation(fields: [serviceId], references: [id])
+  quantity            Int      @default(1)
+  unit_price          Float
+  discount_percentage Float    @default(0)
+  total_price         Float
+}
+
+model BookingProduct {
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
+  bookingId           String   @db.ObjectId
+  booking             Booking  @relation(fields: [bookingId], references: [id])
+  productId           String   @db.ObjectId
+  product             Product  @relation(fields: [productId], references: [id])
+  quantity            Int
+  unit_price          Float
+  total_price         Float
+}
+
+model Transaction {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  bookingId        String    @unique @db.ObjectId
+  booking          Booking   @relation(fields: [bookingId], references: [id])
+  transaction_date DateTime  @default(now())
+  subtotal         Float
+  tax_amount       Float
+  discount_amount  Float     @default(0)
+  total_amount     Float
+  payment_method   String
+  payment_status   String    @default("completed")
+  cashierId        String    @db.ObjectId
+  cashier          User      @relation(fields: [cashierId], references: [id])
+  notes            String?
+  createdAt        DateTime  @default(now())
+
+  commissions      Commission[]
+}
+
+model Commission {
+  id                String          @id @default(auto()) @map("_id") @db.ObjectId
+  stylistId         String          @db.ObjectId
+  stylistProfile    StylistProfile  @relation(fields: [stylistId], references: [id])
+  bookingId         String          @db.ObjectId
+  booking           Booking         @relation(fields: [bookingId], references: [id])
+  transactionId     String?         @db.ObjectId
+  transaction       Transaction?    @relation(fields: [transactionId], references: [id])
+  commission_amount Float
+  payment_status    String          @default("pending")
+  payment_date      DateTime?
+  createdAt         DateTime        @default(now())
+}
+
+model InventoryLog {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  productId        String   @db.ObjectId
+  product          Product  @relation(fields: [productId], references: [id])
+  transaction_type String
+  quantity_change  Int
+  reason           String?
+  reference_id     String?
+  recorded_by_id   String   @db.ObjectId
+  user             User     @relation(fields: [recorded_by_id], references: [id])
+  createdAt        DateTime @default(now())
+}
